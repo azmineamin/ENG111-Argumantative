@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTT Platforms &amp; Young Minds — Argumentative Speech</title>
+<meta name="description" content="ENG111 argumentative speech slides by Md. Azmine Amin Mormo: OTT platforms and young minds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: #E6E2D8; overflow: hidden; }
+.stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.deck { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; box-shadow: 0 20px 60px rgba(27,35,51,.18); overflow: hidden; }
+.deck > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none !important; overflow: hidden; }
+.deck > section.active { display: flex !important; }
+.deck aside { display: none; }
+ul.refs { padding-left: 36px; display: flex; flex-direction: column; gap: 14px; }
+x-icon { display: inline-block; }
+x-icon svg { width: 100%; height: 100%; display: block; }
+.arrow { flex: none; width: 120px; height: 40px; color: #1D4E89; }
+.hud { position: fixed; right: 18px; bottom: 14px; font: 600 14px 'Public Sans', Arial, sans-serif; color: #4A5163; display: flex; gap: 10px; align-items: center; user-select: none; }
+.hud button { font: inherit; color: inherit; background: rgba(253,252,249,.9); border: 1px solid #D6D0C4; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.hud button:hover { background: #FDFCF9; }
+.progress { position: fixed; left: 0; top: 0; height: 4px; background: #C2410C; transition: width .3s ease; }
+.notes { position: fixed; left: 18px; bottom: 14px; max-width: 560px; font: 15px/1.45 'Public Sans', Arial, sans-serif; color: #1B2333; background: rgba(253,252,249,.96); border: 1px solid #D6D0C4; border-radius: 10px; padding: 12px 14px; display: none; }
+.notes.on { display: block; }
+@media print {
+  body { overflow: visible; background: none; }
+  .hud, .progress, .notes { display: none !important; }
+  .stage { position: static; display: block; }
+  .deck { transform: none !important; width: auto; height: auto; box-shadow: none; overflow: visible; }
+  .deck > section { position: relative; display: flex !important; page-break-after: always; }
+  .fragment { opacity: 1 !important; transform: none !important; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+/* ===== deck styles ===== */
+:root {
+  --ink: #1B2333;
+  --body: #4A5163;
+  --paper: #F7F5EF;
+  --mist: #EEF1F5;
+  --peach: #FBE3D2;
+  --card: #FDFCF9;
+  --accent: #C2410C;
+  --blue: #1D4E89;
+}
+
+body { font-family: 'Public Sans', Arial, sans-serif; color: var(--ink); }
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.alt { background: var(--mist); }
+section.statement { background: var(--peach); }
+section.footed { padding: 128px 128px 160px; }
+
+h1 { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 600; line-height: 1.02; color: var(--ink); }
+h2 { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+h3 { font-size: 32px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+p { font-size: 32px; line-height: 1.4; color: var(--body); }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 44px; line-height: 1.3; color: var(--ink); }
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--body); }
+
+/* ---------- animated background (slow, decorative) ---------- */
+.bg { position: absolute; left: 0px; top: 0px; width: 1920px; height: 1080px; overflow: hidden; }
+.orb { position: absolute; border-radius: 256px; opacity: 0.55; filter: blur(20px); }
+.o1 { left: 1360px; top: 40px; width: 480px; height: 480px; background: #F6C9A8; animation: drift1 22s ease-in-out infinite alternate; }
+.o2 { left: 40px; top: 600px; width: 420px; height: 420px; background: #C9D8EC; animation: drift2 26s ease-in-out infinite alternate; }
+.o3 { left: 980px; top: 820px; width: 220px; height: 220px; background: #F3DDB0; animation: drift3 30s ease-in-out infinite alternate; }
+.ring { position: absolute; border: 3px solid #E9B996; border-radius: 48px; opacity: 0.6; }
+.r1 { left: 1600px; top: 760px; width: 180px; height: 180px; animation: spin 70s linear infinite; }
+.r2 { left: 1180px; top: 24px; width: 110px; height: 110px; border-color: #B9CBE3; animation: spin 90s linear infinite reverse; }
+
+@keyframes drift1 { from { transform: translate(0px, 0px); } to { transform: translate(-140px, 90px); } }
+@keyframes drift2 { from { transform: translate(0px, 0px); } to { transform: translate(150px, -100px); } }
+@keyframes drift3 { from { transform: translate(0px, 0px); } to { transform: translate(-90px, -70px); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ---------- arrival motion ---------- */
+.rise { animation: rise 0.6s ease-out both; animation-delay: calc(var(--i) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0px); } }
+
+/* ---------- cover ---------- */
+.cover { flex-direction: row; align-items: center; justify-content: space-between; }
+.cover-text { width: 1080px; display: flex; flex-direction: column; gap: 32px; }
+.meta { font-size: 24px; font-weight: 600; color: var(--ink); }
+
+/* ---------- cards ---------- */
+.cards { display: flex; gap: 32px; }
+.card {
+  flex: 1;
+  background: var(--card);
+  border-radius: 24px;
+  border-top: 6px solid var(--accent);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0px 12px 32px rgba(27, 35, 51, 0.08);
+}
+.card.blue { border-top: 6px solid var(--blue); }
+.card .num { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--accent); }
+.card .txt { font-size: 32px; line-height: 1.35; color: var(--body); }
+.card .cite { font-size: 24px; line-height: 1.35; color: var(--blue); font-weight: 600; }
+.card x-icon { width: 56px; height: 56px; color: var(--accent); }
+.card.blue x-icon { color: var(--blue); }
+
+.pills { display: flex; gap: 24px; flex-wrap: wrap; }
+.pill { font-size: 32px; font-weight: 600; color: var(--ink); background: var(--card); padding: 16px 32px; border-radius: 48px; border: 2px solid #E3D9CC; }
+
+/* ---------- flow diagram ---------- */
+.flow { display: flex; align-items: center; gap: 0px; }
+.step { background: var(--card); border-radius: 24px; padding: 32px 48px; border: 3px solid var(--blue); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.step .label { font-family: 'Oswald', Arial, sans-serif; font-size: 44px; font-weight: 600; color: var(--ink); }
+.flow x-connector { width: 120px; color: var(--blue); border-width: 4px; }
+
+/* ---------- hero number ---------- */
+.hero { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 700; line-height: 1; color: var(--accent); }
+
+/* ---------- rebuttal steps ---------- */
+.turns { display: flex; flex-direction: column; gap: 24px; }
+.turn { display: flex; gap: 32px; align-items: center; background: var(--card); border-radius: 24px; padding: 28px 40px; border-left: 8px solid var(--accent); }
+.turn .tn { font-family: 'Oswald', Arial, sans-serif; font-size: 44px; font-weight: 600; color: var(--accent); }
+.turn .tt { font-size: 32px; line-height: 1.35; color: var(--ink); }
+.fragment { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fragment.visible { opacity: 1; transform: translateY(0px); }
+
+.closing { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 500; line-height: 1.15; color: var(--accent); }
+
+.refs { font-size: 24px; line-height: 1.45; color: var(--body); }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="stage" id="stage"><div class="deck" id="deck">
+<section id="cover" class="cover" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<div class="cover-text">
+<p class="eyebrow rise" style="--i:0">ENG111 · Argumentative Speech</p>
+<h1 class="rise" style="--i:1">OTT &amp; Young Minds</h1>
+<p class="lead rise" style="--i:2">How streaming normalizes violence and vulgarity, and why it needs guardrails</p>
+<p class="meta rise" style="--i:3">Md. Azmine Amin Mormo · ID 2312318042 · Section 10 · 15 December 2026</p>
+</div>
+<svg class="rise" style="--i:2" width="460" height="640" viewBox="0 0 460 640" aria-label="Illustration of a smartphone playing a video, with a warning sign beside it">
+<rect x="40" y="20" width="300" height="580" rx="44" fill="#1B2333"/>
+<rect x="60" y="70" width="260" height="470" rx="16" fill="#FDFCF9"/>
+<rect x="160" y="40" width="60" height="10" rx="5" fill="#4A5163"/>
+<circle cx="190" cy="305" r="78" fill="#C2410C"/>
+<path d="M165 260 L235 305 L165 350 Z" fill="#FDFCF9"/>
+<rect x="90" y="450" width="200" height="12" rx="6" fill="#E3D9CC"/>
+<rect x="90" y="450" width="130" height="12" rx="6" fill="#1D4E89"/>
+<path d="M360 360 L440 500 L280 500 Z" fill="#F3DDB0" stroke="#C2410C" stroke-width="8" stroke-linejoin="round"/>
+<rect x="355" y="400" width="10" height="56" rx="5" fill="#C2410C"/>
+<circle cx="360" cy="476" r="7" fill="#C2410C"/>
+</svg>
+<aside>Greet the audience; say your name and topic. Pause, then go straight to the hook. Don't read this slide.</aside>
+</section>
+
+<section id="hook" class="footed" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Hook</p>
+<h2 class="rise" style="--i:1;font-size:72px;width:1400px">Did anyone check your age before you pressed Play?</h2>
+<div class="cards rise" style="--i:2;width:1300px">
+<div class="card">
+<x-icon name="Warning"></x-icon>
+<h3>Squid Game · rated 18+ · 2021</h3>
+<p class="txt">Schools in Europe warned parents that young children were copying the show’s violent “games” in playgrounds.</p>
+</div>
+</div>
+<p class="source">Source: BBC News (Oct 2021) [add exact article title and date]</p>
+<aside>Ask the question, then pause and let hands go up. Tell the Squid Game story in your own words. It's an adult show, yet young children were acting it out. Link: "This is not a one-off. It is how streaming works today."</aside>
+</section>
+
+<section id="background" class="alt" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Background</p>
+<h2 class="rise" style="--i:1">Streaming now lives in every pocket</h2>
+<div class="pills rise" style="--i:2">
+<p class="pill">Netflix</p><p class="pill">Hoichoi</p><p class="pill">Chorki</p><p class="pill">Bongo</p><p class="pill">Prime Video</p>
+</div>
+<div class="cards rise" style="--i:3">
+<div class="card blue"><x-icon name="Globe"></x-icon><h3>Any device</h3><p class="txt">A phone is enough. No TV room, no adult nearby.</p></div>
+<div class="card blue"><x-icon name="Clock"></x-icon><h3>Any hour</h3><p class="txt">No broadcast schedule, no late-night slot for adult shows.</p></div>
+<div class="card blue"><x-icon name="Search"></x-icon><h3>Self-rated</h3><p class="txt">TV is pre-screened; OTT platforms mostly rate their own shows.</p></div>
+</div>
+<aside>Briefly explain what OTT means (streaming directly over the internet). Contrast TV vs OTT: the gatekeepers that TV had are missing. Keep this short, under 40 seconds.</aside>
+</section>
+
+<section id="claim" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">My claim</p>
+<p class="lead rise" style="--i:1;width:1500px"><b>Because of weak age controls and engagement-driven design, OTT platforms are normalizing violence and vulgarity among young viewers, and they need stronger guardrails.</b></p>
+<div class="cards rise" style="--i:2">
+<div class="card"><p class="num">01</p><h3>Normalization</h3><p class="txt">Young viewers copy what they repeatedly see on screen.</p></div>
+<div class="card"><p class="num">02</p><h3>Easy access</h3><p class="txt">Platform design puts adult content in front of children.</p></div>
+</div>
+<aside>State the claim slowly. This is the one sentence you may say word for word. Then preview: "I will prove this with two points: first ..., second ...". Note the qualifier: you are asking for guardrails, not a ban.</aside>
+</section>
+
+<section id="point1" class="footed" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Argument 1 · Normalization</p>
+<h2 class="rise" style="--i:1">Children copy what they watch</h2>
+<div class="flow rise" style="--i:2">
+<div class="step"><x-icon name="Play" style="width:56px;height:56px;color:#1D4E89"></x-icon><p class="label">Watch</p></div>
+<x-connector head="end"></x-connector>
+<div class="step"><x-icon name="Lightbulb" style="width:56px;height:56px;color:#1D4E89"></x-icon><p class="label">Remember</p></div>
+<x-connector head="end"></x-connector>
+<div class="step"><x-icon name="Users" style="width:56px;height:56px;color:#1D4E89"></x-icon><p class="label">Imitate</p></div>
+</div>
+<div class="cards rise" style="--i:3">
+<div class="card"><h3>Bobo doll study (1961)</h3><p class="txt">Children who watched an adult attack a doll copied the aggression.</p><p class="cite">Albert Bandura, Stanford University</p></div>
+<div class="card"><h3>Pediatricians agree</h3><p class="txt">Media violence is a risk factor for aggressive behaviour in children.</p><p class="cite">American Academy of Pediatrics</p></div>
+</div>
+<p class="source">Sources: Bandura, Ross &amp; Ross (1961), J. Abnormal &amp; Social Psychology · AAP (2009), “Media Violence,” Pediatrics</p>
+<aside>PEEL. Point: kids learn by watching. Evidence: Bandura's experiment (explain it in one or two sentences) and the AAP position. Explain: one episode won't make a child violent, but hundreds of hours make violence and abusive language feel normal or "cool". Give a local example from your own life (slang copied from a web series). Link: "Imitation needs access, which brings me to point two."</aside>
+</section>
+
+<section id="point2" class="alt footed" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Argument 2 · Easy access</p>
+<h2 class="rise" style="--i:1">The design pushes adult content to kids</h2>
+<div class="cards rise" style="--i:2">
+<div class="card blue"><x-icon name="Play"></x-icon><h3>Autoplay &amp; binge</h3><p class="txt">The next episode starts by itself, and the platform is paid in watch time.</p></div>
+<div class="card blue"><x-icon name="Users"></x-icon><h3>Shared profiles</h3><p class="txt">One family account, often with no PIN on the adult profile.</p></div>
+<div class="card blue"><x-icon name="Lock"></x-icon><h3>Weak age checks</h3><p class="txt">An 18+ label is one tap away from a 12-year-old.</p></div>
+</div>
+<p class="rise" style="--i:3;width:1500px">India’s 2021 IT Rules had to <b>force</b> age ratings (U/A 7+, 13+, 16+, A) and parental locks, a sign that the gap is real.</p>
+<p class="source">Source: Ministry of Electronics &amp; IT, India (2021), IT (Intermediary Guidelines and Digital Media Ethics Code) Rules</p>
+<aside>PEEL. Point: the business model rewards watch time, not suitability. Evidence: the three design features, plus India's 2021 rules as proof that governments see the problem. Explain: a rating means nothing if nobody checks. Link: "And when harmful content does reach young viewers, the results can be measured."</aside>
+</section>
+
+<section id="evidence" class="statement footed" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Real-life evidence · 13 Reasons Why (Netflix, 2017)</p>
+<p class="hero rise" style="--i:1">+28.9%</p>
+<p class="lead rise" style="--i:2;width:1400px">rise in U.S. youth suicides (ages 10–17) in the month after the series was released</p>
+<p class="rise" style="--i:3;width:1400px">In 2019 Netflix <b>removed the graphic scene</b>. The platform itself accepted that its content could harm young viewers.</p>
+<p class="source">Source: Bridge et al. (2020), Journal of the American Academy of Child &amp; Adolescent Psychiatry, 59(2) · funded by the U.S. National Institute of Mental Health</p>
+<aside>Pathos + logos together. Say the number, then pause. Be careful and respectful in tone. Explain that this is a correlation study, but a strong one, and that Netflix's own decision to cut the scene shows it took the risk seriously. Verify the 28.9% figure in the paper before presenting.</aside>
+</section>
+
+<section id="counter" class="alt footed" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Counterargument</p>
+<h2 class="rise" style="--i:1">Critics say the risk is overstated</h2>
+<div class="cards rise" style="--i:2">
+<div class="card blue"><x-icon name="Chart"></x-icon><h3>Research is mixed</h3><p class="txt">Some studies find only small links between media violence and aggression.</p><p class="cite">C. J. Ferguson (2015)</p></div>
+<div class="card blue"><x-icon name="Home"></x-icon><h3>Parents hold the remote</h3><p class="txt">Ratings and parental controls already exist. Supervision is the family’s job.</p></div>
+<div class="card blue"><x-icon name="Star"></x-icon><h3>Art reflects reality</h3><p class="txt">Crime dramas show violence to expose it, not to promote it.</p></div>
+</div>
+<p class="source">Source: Ferguson, C. J. (2015), Perspectives on Psychological Science, 10(5), 646–666</p>
+<aside>Present the other side fairly and seriously; this builds ethos. Say "Some researchers, such as psychologist Christopher Ferguson, argue ...". Don't mock the opposing view. Then signal the turn: "These are fair points, but they don't settle the issue."</aside>
+</section>
+
+<section id="rebuttal" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Rebuttal · concession</p>
+<h2 class="rise" style="--i:1">True, but not enough</h2>
+<div class="turns">
+<div class="turn fragment"><p class="tn">01</p><p class="tt"><b>Small effect × millions of viewers</b> = real harm at the scale of a whole generation.</p></div>
+<div class="turn fragment"><p class="tn">02</p><p class="tt"><b>Controls only work if they are used</b>, and many parents are less tech-savvy than their kids.</p></div>
+<div class="turn fragment"><p class="tn">03</p><p class="tt"><b>Netflix already cut a harmful scene.</b> If platforms can act after harm, they can act before it.</p></div>
+</div>
+<aside>Click to reveal each point. Start with the concession: "It is true that one show doesn't create a criminal, and parents matter." Then turn each point. End by clarifying that you're asking for guardrails, not censorship.</aside>
+</section>
+
+<section id="conclusion" class="statement" data-transition="fade">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow rise" style="--i:0">Conclusion</p>
+<h2 class="rise" style="--i:1">Guardrails, not bans</h2>
+<p class="rise" style="--i:2;width:1500px">OTT content shapes young viewers through <b>normalization</b> and <b>easy access</b>. The fix is shared by platforms, parents and regulators.</p>
+<div class="pills rise" style="--i:3">
+<p class="pill">Real age verification</p><p class="pill">Child profiles by default</p><p class="pill">No autoplay for minors</p>
+</div>
+<p class="closing rise" style="--i:4;width:1500px">Who is raising our children: parents, or the algorithm?</p>
+<aside>Restate the claim in new words, summarize both points in one breath, name the three fixes, then deliver the final line slowly and hold eye contact. Optionally call back to your opening question. Thank the audience. Don't end abruptly.</aside>
+</section>
+
+<section id="references" class="alt">
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+<p class="eyebrow">References</p>
+<h2>Sources</h2>
+<ul class="refs">
+<li>American Academy of Pediatrics, Council on Communications and Media. (2009). Media violence. <i>Pediatrics, 124</i>(5), 1495–1503.</li>
+<li>Bandura, A., Ross, D., &amp; Ross, S. A. (1961). Transmission of aggression through imitation of aggressive models. <i>Journal of Abnormal and Social Psychology, 63</i>(3), 575–582.</li>
+<li>Bridge, J. A., et al. (2020). Association between the release of Netflix’s <i>13 Reasons Why</i> and suicide rates in the United States. <i>Journal of the American Academy of Child &amp; Adolescent Psychiatry, 59</i>(2), 236–243.</li>
+<li>Ferguson, C. J. (2015). Do angry birds make for angry children? <i>Perspectives on Psychological Science, 10</i>(5), 646–666.</li>
+<li>Ministry of Electronics and Information Technology, India. (2021). <i>Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.</i></li>
+<li>BBC News. (2021, October). [Exact article title on schools warning parents about Squid Game copycat games].</li>
+</ul>
+<aside>Keep this slide up during Q&amp;A. Check every entry against the original source before presenting, and fill in the BBC article.</aside>
+</section>
+
+</div></div>
+<div class="notes" id="notes"></div>
+<div class="hud">
+<button id="prev" aria-label="Previous slide">&#8592;</button>
+<span id="count">1 / 1</span>
+<button id="next" aria-label="Next slide">&#8594;</button>
+<button id="notesBtn" title="Speaker notes (N)">Notes</button>
+<button id="fsBtn" title="Fullscreen (F)">Fullscreen</button>
+</div>
+<script>
+(function () {
+  var ICONS = {
+    Warning: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    Globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    Clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    Search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    Play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    Lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    Users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    Lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    Chart: '<path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-3"/>',
+    Home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    Star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+  };
+  document.querySelectorAll('x-icon').forEach(function (el) {
+    var p = ICONS[el.getAttribute('name')] || '';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  });
+  document.querySelectorAll('x-connector').forEach(function (el) {
+    var s = document.createElement('div');
+    s.className = 'arrow';
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 120 40" width="120" height="40"><path d="M8 20H104" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M96 10L110 20L96 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    el.replaceWith(s);
+  });
+
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(':scope > section'));
+  var notes = document.getElementById('notes');
+  var i = 0;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+  function frags(sl) { return Array.prototype.slice.call(sl.querySelectorAll('.fragment')); }
+  function show(n, revealAll) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (sl, k) { sl.classList.toggle('active', k === i); });
+    frags(slides[i]).forEach(function (f) { f.classList.toggle('visible', !!revealAll); });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    var a = slides[i].querySelector('aside');
+    notes.textContent = a ? a.textContent : '';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next() {
+    var hidden = frags(slides[i]).filter(function (f) { return !f.classList.contains('visible'); });
+    if (hidden.length) { hidden[0].classList.add('visible'); return; }
+    if (i < slides.length - 1) show(i + 1, false);
+  }
+  function prev() {
+    var vis = frags(slides[i]).filter(function (f) { return f.classList.contains('visible'); });
+    if (vis.length) { vis[vis.length - 1].classList.remove('visible'); return; }
+    if (i > 0) show(i - 1, true);
+  }
+  function fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1, true);
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === 'n' || k === 'N') notes.classList.toggle('on');
+  });
+  document.getElementById('stage').addEventListener('click', function (e) {
+    if (e.clientX < window.innerWidth * 0.3) prev(); else next();
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+  });
+  document.getElementById('next').onclick = function (e) { e.stopPropagation(); next(); };
+  document.getElementById('prev').onclick = function (e) { e.stopPropagation(); prev(); };
+  document.getElementById('notesBtn').onclick = function (e) { e.stopPropagation(); notes.classList.toggle('on'); };
+  document.getElementById('fsBtn').onclick = function (e) { e.stopPropagation(); fullscreen(); };
+  window.addEventListener('resize', fit);
+
+  fit();
+  var start = parseInt((location.hash || '#1').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1, false);
+})();
+</script>
+</body>
+</html>
