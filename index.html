@@ -316,153 +316,160 @@ section.statement .eyebrow, section.statement .lead, section.statement .hero, se
 <button id="fsBtn" title="Fullscreen (F)">Fullscreen</button>
 </div>
 <script>
-/* Light-theme animated background: OTT name badges at depth + network, flowing in a
-   per-slide direction, with a warp burst on every slide change.
-   BGFX.init(canvas, {fixedW, fixedH, theme, slide}) ; BGFX.theme('warm'|'cool') ; BGFX.slide(n) */
+/* 3D fly-through background (canvas 2D, perspective projection).
+   A tunnel of OTT "thumbnail" tiles, ring segments and light streaks; every slide has its own
+   camera move (speed, spin, vanishing point) and a slide change triggers a hyperspace jump.
+   BGFX.init(canvas, {fixedW, fixedH, theme, bg, slide}) ; BGFX.theme('warm'|'cool') ; BGFX.bg([r,g,b]) ; BGFX.slide(n) */
 var BGFX = (function () {
   var THEMES = { warm: { a: [194, 65, 12], b: [29, 78, 137] }, cool: { a: [29, 78, 137], b: [194, 65, 12] } };
-  var ANG = [20, 200, 310, 95, 150, 250, 35, 185, 290, 60, 225];
-  var OTT = [
-    ['NETFLIX', '#E50914', 1], ['prime video', '#00A8E1', 0], ['Disney+', '#113CCF', 1], ['YouTube', '#FF0000', 0],
-    ['hoichoi', '#E31E24', 1], ['Chorki', '#F26522', 0], ['Bongo', '#E4002B', 1], ['Toffee', '#D6006E', 0],
-    ['Binge', '#1B2333', 1], ['iScreen', '#0B6E99', 0], ['ZEE5', '#8230C6', 1], ['JioHotstar', '#1F5FD6', 0],
-    ['max', '#002BE7', 1], ['Apple TV+', '#1B2333', 0], ['hulu', '#0E9F57', 1], ['NETFLIX', '#E50914', 0],
-    ['hoichoi', '#E31E24', 0], ['Chorki', '#F26522', 1]
+  var CAM = [
+    [5, .0008, .74, .50], [16, .0030, .64, .42], [8, -.0012, .80, .36], [5, .0004, .76, .62],
+    [10, .0020, .84, .50], [11, -.0022, .30, .55], [-6, .0006, .72, .50], [-9, -.0028, .50, .30],
+    [14, .0040, .52, .70], [4, .0010, .70, .48], [2, .0004, .82, .50]
   ];
-  var FONT = '800 VAR "Segoe UI", Arial, Helvetica, sans-serif';
-  var cv, cx, W, H, dpr, K = 1, P = [], C = [], m = { x: -999, y: -999 }, t = 0, opts = {};
+  var OTT = [['NETFLIX', '#E50914'], ['prime video', '#00A8E1'], ['Disney+', '#113CCF'], ['YouTube', '#FF0000'],
+    ['hoichoi', '#E31E24'], ['Chorki', '#F26522'], ['Bongo', '#E4002B'], ['Toffee', '#D6006E'], ['Binge', '#2B3445'],
+    ['iScreen', '#0B6E99'], ['ZEE5', '#8230C6'], ['JioHotstar', '#1F5FD6'], ['max', '#002BE7'], ['Apple TV+', '#2B3445'],
+    ['hulu', '#0E9F57']];
+  var TAGS = ['18+', '16+', '', '13+', '18+', '', 'A'];
+  var FONT = 'Segoe UI, Arial, Helvetica, sans-serif';
+  var D = 4200, NT = 64, NS = 150;
+  var cv, cx, W, H, dpr, F, opts = {}, T = [], S = [], SPR = [], t = 0;
+  var m = { x: .5, y: .5 }, mT = { x: .5, y: .5 };
   var col = THEMES.warm.a.slice(), col2 = THEMES.warm.b.slice(), target = THEMES.warm;
-  var ang = ANG[0] * Math.PI / 180, angT = ang, warp = 1, bg = [247, 245, 239], bgT = bg.slice();
+  var bg = [247, 245, 239], bgT = bg.slice();
+  var cam = { z: 0, roll: 0, sp: 5, rs: .0008, vx: .74, vy: .5 }, camT = { sp: 5, rs: .0008, vx: .74, vy: .5 }, warp = 0, dir = 1;
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
+  function md(a) { return ((a % D) + D) % D; }
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgb(' + ((n >> 16 & 255) * f | 0) + ',' + ((n >> 8 & 255) * f | 0) + ',' + ((n & 255) * f | 0) + ')';
+  }
   function rr(g, x, y, w, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  function badge(name, color, filled, z) {
-    var fs = Math.round((16 + 22 * z) * K), pad = fs * .7, dot = fs * .9;
-    var c = document.createElement('canvas'), g = c.getContext('2d');
-    g.font = FONT.replace('VAR', fs + 'px');
-    var tw = g.measureText(name).width, w = tw + pad * 2 + dot + fs * .45, h = fs * 2.1, sh = 14 * K;
-    c.width = Math.ceil((w + sh * 2) * dpr); c.height = Math.ceil((h + sh * 2) * dpr);
-    g.scale(dpr, dpr); g.translate(sh, sh);
-    if (z < .8) g.filter = 'blur(' + (1.6 * (0.8 - z) / .25).toFixed(1) + 'px)';
-    g.shadowColor = 'rgba(27,35,51,.18)'; g.shadowBlur = 12 * K; g.shadowOffsetY = 4 * K;
-    rr(g, 0, 0, w, h, h / 2); g.fillStyle = filled ? color : '#FDFCF9'; g.fill();
-    g.shadowColor = 'transparent';
-    if (!filled) { g.lineWidth = 2.5 * K; g.strokeStyle = color; g.stroke(); }
-    var cxp = pad + dot / 2, cyp = h / 2;                       // play dot
-    g.beginPath(); g.arc(cxp, cyp, dot / 2, 0, 6.2832); g.fillStyle = filled ? '#FDFCF9' : color; g.fill();
-    g.beginPath(); g.moveTo(cxp - dot * .14, cyp - dot * .22); g.lineTo(cxp + dot * .24, cyp); g.lineTo(cxp - dot * .14, cyp + dot * .22);
-    g.closePath(); g.fillStyle = filled ? color : '#FDFCF9'; g.fill();
-    g.font = FONT.replace('VAR', fs + 'px'); g.textBaseline = 'middle';
-    g.fillStyle = filled ? '#FDFCF9' : color; g.fillText(name, pad + dot + fs * .45, h / 2 + fs * .04);
-    return { img: c, w: w + sh * 2, h: h + sh * 2 };
+  function sprite(name, color, tag) {
+    var w = 320, h = 200, c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d'), cy = h * .42;
+    var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, color); gr.addColorStop(1, shade(color, .55));
+    rr(g, 4, 4, w - 8, h - 8, 22); g.fillStyle = gr; g.fill();
+    var sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(255,255,255,.3)'); sh.addColorStop(.5, 'rgba(255,255,255,0)');
+    g.fillStyle = sh; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.6)'; g.stroke();
+    g.beginPath(); g.arc(w / 2, cy, 34, 0, 6.2832); g.fillStyle = 'rgba(255,255,255,.93)'; g.fill();
+    g.beginPath(); g.moveTo(w / 2 - 11, cy - 17); g.lineTo(w / 2 + 18, cy); g.lineTo(w / 2 - 11, cy + 17); g.closePath();
+    g.fillStyle = color; g.fill();
+    g.font = '800 30px ' + FONT; g.fillStyle = '#FFFFFF'; g.fillText(name, 22, h - 36);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(22, h - 24, w - 44, 6);
+    g.fillStyle = '#FFFFFF'; g.fillRect(22, h - 24, (w - 44) * rnd(.2, .85), 6);
+    if (tag) {
+      g.font = '800 22px ' + FONT; var tw = g.measureText(tag).width + 20;
+      rr(g, w - tw - 16, 16, tw, 34, 8); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill();
+      g.fillStyle = '#C2410C'; g.fillText(tag, w - tw - 6, 41);
+    }
+    return c;
   }
   function build() {
-    C = OTT.map(function (o, i) {
-      var z = .55 + .7 * ((i * 7919) % 18) / 17;
-      return { z: z, b: badge(o[0], o[1], o[2], z), x: rnd(0, W), y: rnd(0, H), ph: rnd(0, 6.28),
-               rot: rnd(-.12, .12), jx: rnd(-.12, .12), jy: rnd(-.12, .12) };
-    }).sort(function (a, b) { return a.z - b.z; });
+    var k, a, r;
+    for (k = 0; k < 30; k++) SPR.push(sprite(OTT[k % 15][0], OTT[k % 15][1], k < 15 ? TAGS[k % 7] : TAGS[(k + 3) % 7]));
+    for (k = 0; k < NT; k++) {
+      a = rnd(0, 6.2832); r = rnd(420, 1500);
+      T.push({ x: r * Math.cos(a), y: r * Math.sin(a) * .8, z: rnd(0, D), s: SPR[k % 30], w: rnd(220, 330), rot: rnd(-.22, .22) });
+    }
+    for (k = 0; k < NS; k++) { a = rnd(0, 6.2832); r = rnd(160, 2300); S.push({ x: r * Math.cos(a), y: r * Math.sin(a), z: rnd(0, D), c: k % 3 }); }
   }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = opts.fixedW || window.innerWidth; H = opts.fixedH || window.innerHeight; K = Math.max(.6, Math.min(W, H * 16 / 9) / 1920);
+    W = opts.fixedW || window.innerWidth; H = opts.fixedH || window.innerHeight; F = Math.max(W, H) * .55;
     cv.width = W * dpr; cv.height = H * dpr;
     if (!opts.fixedW) { cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.max(50, Math.min(110, Math.round(W * H / 19000)));
-    while (P.length < n) P.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(.4, 1.2), jx: rnd(-.3, .3), jy: rnd(-.3, .3), r: rnd(1.8, 3.4) });
-    P.length = n; build();
   }
-  function wrap(o, mx, my) {
-    if (o.x < -mx) o.x += W + 2 * mx; else if (o.x > W + mx) o.x -= W + 2 * mx;
-    if (o.y < -my) o.y += H + 2 * my; else if (o.y > H + my) o.y -= H + 2 * my;
-  }
+  function fade(dz) { return Math.max(0, Math.min(1, (D - dz) / (D * .4)) * Math.min(1, (dz - 60) / 300)); }
 
   function frame() {
+    var k, i;
     t += 1;
-    for (var k = 0; k < 3; k++) { col[k] += (target.a[k] - col[k]) * .04; col2[k] += (target.b[k] - col2[k]) * .04; }
-    var d = angT - ang; d = Math.atan2(Math.sin(d), Math.cos(d)); ang += d * .045;
-    warp *= .955;
-    var mul = 1 + warp * 14, fx = Math.cos(ang) * .75 * K * mul, fy = Math.sin(ang) * .75 * K * mul;
+    for (k = 0; k < 3; k++) {
+      col[k] += (target.a[k] - col[k]) * .04; col2[k] += (target.b[k] - col2[k]) * .04; bg[k] += (bgT[k] - bg[k]) * .05;
+    }
+    warp *= .94;
+    cam.sp += (camT.sp - cam.sp) * .05; cam.rs += (camT.rs - cam.rs) * .05;
+    cam.vx += (camT.vx - cam.vx) * .04; cam.vy += (camT.vy - cam.vy) * .04;
+    m.x += (mT.x - m.x) * .05; m.y += (mT.y - m.y) * .05;
+    var sp = cam.sp + warp * dir * 70;
+    cam.z += sp; cam.roll += cam.rs + warp * dir * .018;
+    var vpx = W * (cam.vx + (m.x - .5) * .07), vpy = H * (cam.vy + (m.y - .5) * .07);
+    var cr = Math.cos(cam.roll), sr = Math.sin(cam.roll);
     cx.clearRect(0, 0, W, H);
 
-    var gx = W * (.5 + .38 * Math.cos(t / 520)), gy = H * (.55 + .3 * Math.sin(t / 430));
-    var g = cx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * .45);
-    g.addColorStop(0, rgba(col, .14)); g.addColorStop(1, rgba(col, 0)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    var hx = W * (.5 - .4 * Math.cos(t / 610)), hy = H * (.45 - .32 * Math.sin(t / 500));
-    var h = cx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(W, H) * .35);
-    h.addColorStop(0, rgba(col2, .1)); h.addColorStop(1, rgba(col2, 0)); cx.fillStyle = h; cx.fillRect(0, 0, W, H);
+    var g = cx.createRadialGradient(vpx, vpy, 0, vpx, vpy, Math.max(W, H) * .5);
+    g.addColorStop(0, rgba(col, .2)); g.addColorStop(.4, rgba(col, .07)); g.addColorStop(1, rgba(col, 0));
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
 
-    // network (behind badges)
-    var i, j, a;
-    for (i = 0; i < P.length; i++) {
-      a = P[i]; a.vx = fx * a.z + a.jx; a.vy = fy * a.z + a.jy; a.x += a.vx; a.y += a.vy;
-      var dx = a.x - m.x, dy = a.y - m.y, dd = Math.sqrt(dx * dx + dy * dy);
-      if (dd < 150 && dd > 0) { a.x += dx / dd * 1.8; a.y += dy / dd * 1.8; }
-      wrap(a, 20, 20);
-    }
-    var R = Math.max(120, Math.min(W, H) * .15);
-    if (warp < .35) {
-      cx.lineWidth = 1.2;
-      for (i = 0; i < P.length; i++) for (j = i + 1; j < P.length; j++) {
-        var ex = P[i].x - P[j].x, ey = P[i].y - P[j].y, e = ex * ex + ey * ey;
-        if (e < R * R) { cx.strokeStyle = rgba(col, (1 - Math.sqrt(e) / R) * .3 * (1 - warp / .35)); cx.beginPath(); cx.moveTo(P[i].x, P[i].y); cx.lineTo(P[j].x, P[j].y); cx.stroke(); }
+    for (k = 0; k < 10; k++) {
+      var rz = md(k * D / 10 - cam.z); if (rz < 60) continue;
+      var R = 1300 * F / rz, ra = fade(rz) * .4; if (R > Math.max(W, H) * 1.4) continue;
+      cx.strokeStyle = rgba(k % 2 ? col2 : col, ra); cx.lineWidth = Math.min(8, Math.max(1, 5 * F / rz));
+      for (var q = 0; q < 8; q++) {
+        var a0 = cam.roll * 2.2 + q * .7854 + k * .3;
+        cx.beginPath(); cx.arc(vpx, vpy, R, a0, a0 + .48); cx.stroke();
       }
     }
-    for (i = 0; i < P.length; i++) {
-      a = P[i]; var c = i % 4 === 0 ? col2 : col;
-      if (warp > .08) {                                          // motion streaks
-        cx.strokeStyle = rgba(c, .5); cx.lineWidth = a.r * 1.1; cx.lineCap = 'round';
-        cx.beginPath(); cx.moveTo(a.x - a.vx * 7, a.y - a.vy * 7); cx.lineTo(a.x, a.y); cx.stroke();
-      } else { cx.fillStyle = rgba(c, .55); cx.beginPath(); cx.arc(a.x, a.y, a.r, 0, 6.2832); cx.fill(); }
+
+    cx.lineCap = 'round';
+    for (i = 0; i < S.length; i++) {
+      var s = S[i], dz = md(s.z - cam.z); if (dz < 30) continue;
+      var x = s.x * cr - s.y * sr, y = s.x * sr + s.y * cr, p = F / dz;
+      var dz2 = Math.max(30, dz + sp * (3 + warp * 9)), p2 = F / dz2;
+      cx.strokeStyle = rgba(s.c ? col : col2, fade(dz) * .6); cx.lineWidth = Math.min(5, Math.max(1, 3 * p));
+      cx.beginPath(); cx.moveTo(vpx + x * p2, vpy + y * p2); cx.lineTo(vpx + x * p, vpy + y * p); cx.stroke();
     }
 
-    // OTT badges, far to near
-    for (i = 0; i < C.length; i++) {
-      var b = C[i], vx = fx * b.z * 1.1 + b.jx, vy = fy * b.z * 1.1 + b.jy;
-      b.x += vx; b.y += vy;
-      var bx = b.x - m.x, by = b.y - m.y, bd = Math.sqrt(bx * bx + by * by);
-      if (bd < 170 && bd > 0) { b.x += bx / bd * 2.2; b.y += by / bd * 2.2; }
-      wrap(b, b.b.w, b.b.h);
-      var al = .22 + .36 * (b.z - .55) / .7, bob = Math.sin(t / 90 + b.ph) * 6 * K;
-      cx.save(); cx.translate(b.x, b.y + bob); cx.rotate(b.rot + Math.sin(t / 140 + b.ph) * .04);
-      if (warp > .08) {                                          // ghost trail during warp
-        cx.globalAlpha = al * .25; cx.drawImage(b.b.img, -b.b.w / 2 - vx * 5, -b.b.h / 2 - vy * 5, b.b.w, b.b.h);
-        cx.globalAlpha = al * .45; cx.drawImage(b.b.img, -b.b.w / 2 - vx * 2.5, -b.b.h / 2 - vy * 2.5, b.b.w, b.b.h);
-      }
-      cx.globalAlpha = al; cx.drawImage(b.b.img, -b.b.w / 2, -b.b.h / 2, b.b.w, b.b.h);
-      cx.restore();
+    var L = [];
+    for (i = 0; i < T.length; i++) {
+      var o = T[i], oz = md(o.z - cam.z); if (oz < 60) continue;
+      L.push({ o: o, dz: oz, x: o.x * cr - o.y * sr, y: o.x * sr + o.y * cr });
+    }
+    L.sort(function (a, b) { return b.dz - a.dz; });
+    for (i = 0; i < L.length; i++) {
+      var e = L[i], pe = F / e.dz, tw = e.o.w * pe, th = tw * .625, al = fade(e.dz) * .82;
+      if (tw > W * .3) al *= Math.max(0, 1 - (tw - W * .3) / (W * .25));
+      if (al <= .01) continue;
+      cx.globalAlpha = al; cx.save(); cx.translate(vpx + e.x * pe, vpy + e.y * pe); cx.rotate(e.o.rot + cam.roll);
+      cx.drawImage(e.o.s, -tw / 2, -th / 2, tw, th); cx.restore();
     }
     cx.globalAlpha = 1;
-    for (k = 0; k < 3; k++) bg[k] += (bgT[k] - bg[k]) * .05;
+
     var v = cx.createLinearGradient(0, 0, W, 0);
-    v.addColorStop(0, rgba(bg, .8)); v.addColorStop(.5, rgba(bg, .5)); v.addColorStop(.8, rgba(bg, .12)); v.addColorStop(1, rgba(bg, 0));
+    v.addColorStop(0, rgba(bg, .82)); v.addColorStop(.5, rgba(bg, .52)); v.addColorStop(.8, rgba(bg, .12)); v.addColorStop(1, rgba(bg, 0));
     cx.fillStyle = v; cx.fillRect(0, 0, W, H);
     requestAnimationFrame(frame);
   }
 
-  function slide(n) { angT = ANG[((n % ANG.length) + ANG.length) % ANG.length] * Math.PI / 180; warp = 1; }
+  function slide(n) {
+    var c = CAM[((n % CAM.length) + CAM.length) % CAM.length];
+    camT = { sp: c[0], rs: c[1], vx: c[2], vy: c[3] }; dir = c[0] < 0 ? -1 : 1; warp = 1;
+  }
   return {
     init: function (canvas, o) {
       cv = canvas; cx = cv.getContext('2d'); opts = o || {};
       if (opts.bg) { bg = opts.bg.slice(); bgT = opts.bg.slice(); }
       if (opts.theme) { target = THEMES[opts.theme]; col = target.a.slice(); col2 = target.b.slice(); }
-      if (typeof opts.slide === 'number') { slide(opts.slide); ang = angT + .9; }
-      resize();
+      slide(typeof opts.slide === 'number' ? opts.slide : 0);
+      cam.sp = camT.sp; cam.rs = camT.rs; cam.vx = camT.vx; cam.vy = camT.vy;
+      resize(); build();
       if (!opts.fixedW) window.addEventListener('resize', resize);
       window.addEventListener('mousemove', function (e) {
-        var r = cv.getBoundingClientRect(); m.x = (e.clientX - r.left) * W / r.width; m.y = (e.clientY - r.top) * H / r.height;
+        var r = cv.getBoundingClientRect(); mT.x = (e.clientX - r.left) / r.width; mT.y = (e.clientY - r.top) / r.height;
       });
-      window.addEventListener('mouseleave', function () { m.x = m.y = -999; });
       requestAnimationFrame(frame);
     },
     theme: function (name) { target = THEMES[name] || THEMES.warm; },
-    slide: slide,
-    bg: function (c) { bgT = c.slice(); }
+    bg: function (c) { bgT = c.slice(); },
+    slide: slide
   };
 })();
 BGFX.init(document.getElementById('bgfx'));
