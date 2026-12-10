@@ -31,6 +31,7 @@ x-icon svg { width: 100%; height: 100%; display: block; }
 .hud { position: fixed; right: 18px; bottom: 14px; font: 600 14px 'Public Sans', Arial, sans-serif; color: #4A5163; display: flex; gap: 10px; align-items: center; user-select: none; }
 .hud button { font: inherit; color: inherit; background: rgba(253,252,249,.9); border: 1px solid #D6D0C4; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .hud button:hover { background: #FDFCF9; }
+#count { padding: 6px 10px; border-radius: 8px; background: rgba(253,252,249,.9); border: 1px solid #D6D0C4; }
 .progress { position: fixed; left: 0; top: 0; height: 4px; background: #C2410C; transition: width .3s ease; }
 .notes { position: fixed; left: 18px; bottom: 14px; max-width: 560px; font: 15px/1.45 'Public Sans', Arial, sans-serif; color: #1B2333; background: rgba(253,252,249,.96); border: 1px solid #D6D0C4; border-radius: 10px; padding: 12px 14px; display: none; }
 .notes.on { display: block; }
@@ -151,10 +152,31 @@ section.alt h1, section.alt h2, section.alt .eyebrow, section.alt .lead, section
 section.statement .eyebrow, section.statement .lead, section.statement .hero, section.statement .closing, section.statement h2, section.statement .source { text-shadow: 0px 0px 14px #FBE3D2, 0px 0px 6px #FBE3D2, 0px 0px 2px #FBE3D2; }
 /* sections sit on the animated canvas */
 .deck > section, .deck > section.alt, .deck > section.statement { background: transparent !important; }
+/* WebGL scene (falls back to the 2D canvas when WebGL is missing) */
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; }
+body.gl #gl { display: block; animation: glIn 1.2s ease both; }
+@keyframes glIn { from { opacity: 0; } to { opacity: 1; } }
+body.gl #bgfx { display: none; }
+#veil { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; background-color: #F7F5EF; transition: background-color 1s ease;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.5) 52%, rgba(0,0,0,.18) 72%, rgba(0,0,0,0) 90%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.5) 52%, rgba(0,0,0,.18) 72%, rgba(0,0,0,0) 90%); }
+body.gl #veil { display: block; animation: glIn 1.2s ease both; }
+body.t-alt #veil { background-color: #EEF1F5; }
+body.t-statement #veil { background-color: #FBE3D2; }
+/* soft halo in the page colour behind all slide text, so moving tiles never cut through letters */
+.deck > section { --halo: #F7F5EF; }
+.deck > section.alt { --halo: #EEF1F5; }
+.deck > section.statement { --halo: #FBE3D2; }
+.deck > section h1, .deck > section h2, .deck > section .eyebrow, .deck > section .lead, .deck > section .closing,
+.deck > section .hero, .deck > section .source, .deck > section .refs, .deck > section > p, .cover-text > p {
+  text-shadow: 0 0 2px var(--halo), 0 0 5px var(--halo), 0 0 10px var(--halo), 0 0 18px var(--halo), 0 0 30px var(--halo) !important; }
+@media print { #gl, #veil, #bgfx { display: none !important; } }
 </style>
 </head>
 <body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
 <div class="progress" id="progress"></div>
 <div class="stage" id="stage"><div class="deck" id="deck">
 <section id="cover" class="cover" data-transition="fade">
@@ -472,7 +494,9 @@ var BGFX = (function () {
     slide: slide
   };
 })();
-BGFX.init(document.getElementById('bgfx'));
+// Background engine. Calls wait in a queue until the 3D scene has loaded, so the slides show at once
+// and the 3D background fades in a moment later. Without WebGL the 2D canvas engine (BGFX) takes over.
+var FX = { q: {}, theme: function (n) { this.q.theme = n; }, bg: function (c) { this.q.bg = c; }, slide: function (n) { this.q.slide = n; } };
 (function () {
   var ICONS = {
     Warning: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -521,9 +545,9 @@ BGFX.init(document.getElementById('bgfx'));
     var cl = slides[i].classList;
     document.body.classList.toggle('t-alt', cl.contains('alt'));
     document.body.classList.toggle('t-statement', cl.contains('statement'));
-    BGFX.theme(cl.contains('alt') ? 'cool' : 'warm');
-    BGFX.bg(cl.contains('alt') ? [238, 241, 245] : cl.contains('statement') ? [251, 227, 210] : [247, 245, 239]);
-    if (BGFX._last !== i) { BGFX.slide(i); BGFX._last = i; }
+    FX.theme(cl.contains('alt') ? 'cool' : 'warm');
+    FX.bg(cl.contains('alt') ? [238, 241, 245] : cl.contains('statement') ? [251, 227, 210] : [247, 245, 239]);
+    if (FX._last !== i) { FX.slide(i); FX._last = i; }
     tick();
     if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
   }
@@ -583,6 +607,25 @@ BGFX.init(document.getElementById('bgfx'));
   fit();
   var start = parseInt((location.hash || '#1').slice(1), 10);
   show(isNaN(start) ? 0 : start - 1, false);
+})();
+(function () {
+  var files = ['assets/three.min.js', 'assets/icons.js', 'assets/world.js'], k = 0;
+  function ready(ok) {
+    var q = FX.q, real = null;
+    try { if (ok && window.WORLD && WORLD.init && WORLD.init(document.getElementById('gl'))) real = WORLD; } catch (e) { real = null; }
+    if (real) document.body.classList.add('gl');
+    else { real = BGFX; real.init(document.getElementById('bgfx')); }
+    if (q.theme) real.theme(q.theme);
+    if (q.bg) real.bg(q.bg);
+    if (q.slide !== undefined) { real.slide(q.slide); real._last = q.slide; }
+    FX = real;
+  }
+  (function next() {
+    if (k >= files.length) return ready(true);
+    var el = document.createElement('script');
+    el.src = files[k++]; el.onload = next; el.onerror = function () { ready(false); };
+    document.body.appendChild(el);
+  })();
 })();
 </script>
 </body>

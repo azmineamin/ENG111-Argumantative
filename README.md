@@ -35,3 +35,19 @@ Md. Azmine Amin Mormo · ID 2312318042 · ENG111 Section 10 · 15 December 2026
 The timer (bottom right) starts on the first click and turns orange when you are more than 5 seconds behind the plan.
 
 Add `#5` to the URL to jump to slide 5. Print the page (Ctrl+P) to save a PDF.
+
+## Background animation
+
+The background is a 3D scene (three.js, WebGL) of streaming-app icons: Netflix, Prime Video, Disney+, YouTube, HBO Max, Hulu, Apple TV, Crunchyroll, Hoichoi, JioHotstar, ZEE5, Sony LIV, Chorki, Bongo, Toffee, Binge, iScreen, Deepto Play and Bioscope+. Each slide arranges the icons differently (orbit, tunnel, wall, globe, helix, feed, fall, split, vortex, ring, drift), and every slide change sends them flying into the next shape.
+
+- The slides appear at once; the 3D scene fades in when it has loaded (about 1 MB, all in `assets/`).
+- Computers without WebGL get a lighter 2D version automatically. On slow computers the scene lowers its resolution to stay smooth.
+- Offline: download the repository as a ZIP, unzip it, and open `index.html`. Everything except the web fonts is included.
+
+| File | What it is |
+|---|---|
+| `assets/world.js` | The 3D scene |
+| `assets/icons.js` | The app icons (official App Store artwork, embedded as images) |
+| `assets/three.min.js` | three.js r160, MIT License (`assets/THREE-LICENSE.txt`) |
+
+The logos are trademarks of their owners. They are used here only to identify the platforms discussed in a student speech (ENG111, North South University); the speech is not affiliated with or endorsed by any of these companies.
