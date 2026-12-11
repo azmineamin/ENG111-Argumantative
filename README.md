@@ -14,7 +14,6 @@ Md. Azmine Amin Mormo · ID 2312318042 · ENG111 Section 10 · 15 December 2026
 | ← | Previous |
 | F | Fullscreen |
 | N | Show / hide speaker notes (with time budget per slide) |
-| T | Reset the rehearsal timer |
 
 ## Timing plan (target 4:35, at about 130 words per minute)
 
@@ -31,8 +30,6 @@ Md. Azmine Amin Mormo · ID 2312318042 · ENG111 Section 10 · 15 December 2026
 | 9 | Rebuttal | 0:35 | 4:00 |
 | 10 | Conclusion | 0:30 | 4:30 |
 | 11 | References | 0:05 | 4:35 |
-
-The timer (bottom right) starts on the first click and turns orange when you are more than 5 seconds behind the plan.
 
 Add `#5` to the URL to jump to slide 5. Print the page (Ctrl+P) to save a PDF.
 

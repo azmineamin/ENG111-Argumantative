@@ -19,8 +19,6 @@ body.t-statement { background: #FBE3D2; }
 .deck { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; }
 .deck .bg { display: none !important; }
 .hud, .progress, .notes { z-index: 2; }
-.hud .timer { font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px; background: rgba(253,252,249,.9); border: 1px solid #D6D0C4; }
-.hud .timer.late { color: #FDFCF9; background: #C2410C; border-color: #C2410C; }
 .deck > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none !important; overflow: hidden; }
 .deck > section.active { display: flex !important; }
 .deck aside { display: none; }
@@ -69,14 +67,14 @@ section.alt { background: var(--mist); }
 section.statement { background: var(--peach); }
 section.footed { padding: 128px 128px 160px; }
 
-h1 { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 600; line-height: 1.02; color: var(--ink); }
-h2 { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1.1; color: var(--ink); }
-h3 { font-size: 32px; font-weight: 700; line-height: 1.25; color: var(--ink); }
-p { font-size: 32px; line-height: 1.4; color: var(--body); }
+h1 { font-family: 'Oswald', Arial, sans-serif; font-size: 176px; font-weight: 600; line-height: 1.02; color: var(--ink); }
+h2 { font-family: 'Oswald', Arial, sans-serif; font-size: 84px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+p { font-size: 36px; line-height: 1.4; color: var(--body); }
 
-.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); }
-.lead { font-size: 44px; line-height: 1.3; color: var(--ink); }
-.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--body); }
+.eyebrow { font-size: 28px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 50px; line-height: 1.3; color: var(--ink); }
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 27px; color: var(--body); }
 
 /* ---------- animated background (slow, decorative) ---------- */
 .bg { position: absolute; left: 0px; top: 0px; width: 1920px; height: 1080px; overflow: hidden; }
@@ -100,7 +98,7 @@ p { font-size: 32px; line-height: 1.4; color: var(--body); }
 /* ---------- cover ---------- */
 .cover { flex-direction: row; align-items: center; justify-content: space-between; }
 .cover-text { width: 1080px; display: flex; flex-direction: column; gap: 32px; }
-.meta { font-size: 24px; font-weight: 600; color: var(--ink); }
+.meta { font-size: 28px; font-weight: 600; color: var(--ink); }
 
 /* ---------- cards ---------- */
 .cards { display: flex; gap: 32px; }
@@ -116,35 +114,35 @@ p { font-size: 32px; line-height: 1.4; color: var(--body); }
   box-shadow: 0px 12px 32px rgba(27, 35, 51, 0.08);
 }
 .card.blue { border-top: 6px solid var(--blue); }
-.card .num { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--accent); }
-.card .txt { font-size: 32px; line-height: 1.35; color: var(--body); }
-.card .cite { font-size: 24px; line-height: 1.35; color: var(--blue); font-weight: 600; }
+.card .num { font-family: 'Oswald', Arial, sans-serif; font-size: 80px; font-weight: 600; line-height: 1; color: var(--accent); }
+.card .txt { font-size: 36px; line-height: 1.35; color: var(--body); }
+.card .cite { font-size: 27px; line-height: 1.35; color: var(--blue); font-weight: 600; }
 .card x-icon { width: 56px; height: 56px; color: var(--accent); }
 .card.blue x-icon { color: var(--blue); }
 
 .pills { display: flex; gap: 24px; flex-wrap: wrap; }
-.pill { font-size: 32px; font-weight: 600; color: var(--ink); background: var(--card); padding: 16px 32px; border-radius: 48px; border: 2px solid #E3D9CC; }
+.pill { font-size: 36px; font-weight: 600; color: var(--ink); background: var(--card); padding: 16px 32px; border-radius: 48px; border: 2px solid #E3D9CC; }
 
 /* ---------- flow diagram ---------- */
 .flow { display: flex; align-items: center; gap: 0px; }
 .step { background: var(--card); border-radius: 24px; padding: 32px 48px; border: 3px solid var(--blue); display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.step .label { font-family: 'Oswald', Arial, sans-serif; font-size: 44px; font-weight: 600; color: var(--ink); }
+.step .label { font-family: 'Oswald', Arial, sans-serif; font-size: 50px; font-weight: 600; color: var(--ink); }
 .flow x-connector { width: 120px; color: var(--blue); border-width: 4px; }
 
 /* ---------- hero number ---------- */
-.hero { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 700; line-height: 1; color: var(--accent); }
+.hero { font-family: 'Oswald', Arial, sans-serif; font-size: 200px; font-weight: 700; line-height: 1; color: var(--accent); }
 
 /* ---------- rebuttal steps ---------- */
 .turns { display: flex; flex-direction: column; gap: 24px; }
 .turn { display: flex; gap: 32px; align-items: center; background: var(--card); border-radius: 24px; padding: 28px 40px; border-left: 8px solid var(--accent); }
-.turn .tn { font-family: 'Oswald', Arial, sans-serif; font-size: 44px; font-weight: 600; color: var(--accent); }
-.turn .tt { font-size: 32px; line-height: 1.35; color: var(--ink); }
+.turn .tn { font-family: 'Oswald', Arial, sans-serif; font-size: 50px; font-weight: 600; color: var(--accent); }
+.turn .tt { font-size: 36px; line-height: 1.35; color: var(--ink); }
 .fragment { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .fragment.visible { opacity: 1; transform: translateY(0px); }
 
-.closing { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 500; line-height: 1.15; color: var(--accent); }
+.closing { font-family: 'Oswald', Arial, sans-serif; font-size: 84px; font-weight: 500; line-height: 1.15; color: var(--accent); }
 
-.refs { font-size: 24px; line-height: 1.45; color: var(--body); }
+.refs { font-size: 27px; line-height: 1.45; color: var(--body); }
 
 /* ---------- soft halo keeps text readable over the moving background ---------- */
 h1, h2, .eyebrow, .lead, .closing, .hero, .source, .refs { text-shadow: 0px 0px 14px #F7F5EF, 0px 0px 6px #F7F5EF, 0px 0px 2px #F7F5EF; }
@@ -203,15 +201,15 @@ body.t-statement #veil { background-color: #FBE3D2; }
 
 <section id="hook" class="footed" data-transition="fade">
 <p class="eyebrow rise" style="--i:0">Hook</p>
-<h2 class="rise" style="--i:1;font-size:72px;width:1400px">Did anyone check your age before you pressed Play?</h2>
+<h2 class="rise" style="--i:1;font-size:84px;width:1500px">Did anyone check your age before you pressed Play?</h2>
 <div class="cards rise" style="--i:2;width:1300px">
 <div class="card">
 <x-icon name="Warning"></x-icon>
-<h3>Squid Game · rated 18+ · 2021</h3>
-<p class="txt">Schools in Europe warned parents that young children were copying the show’s violent “games” in playgrounds.</p>
+<h3>Squid Game · rated 15 in the UK · 2021</h3>
+<p class="txt">Schools in England warned parents that pupils as young as six were acting out the show’s violent “games” in the playground.</p>
 </div>
 </div>
-<p class="source">Source: BBC News (Oct 2021) [add exact article title and date]</p>
+<p class="source">Source: BBC News (15 October 2021), “Squid Game: Children copying Netflix show in playground, schools warn”</p>
 <aside>⏱ 0:20 · ~45 words · finish by 0:30. Ask the question, then pause and let hands go up. Tell the Squid Game story in your own words. It's an adult show, yet young children were acting it out. Link: "This is not a one-off. It is how streaming works today."</aside>
 </section>
 
@@ -309,7 +307,7 @@ body.t-statement #veil { background-color: #FBE3D2; }
 <div class="pills rise" style="--i:3">
 <p class="pill">Real age verification</p><p class="pill">Child profiles by default</p><p class="pill">No autoplay for minors</p>
 </div>
-<p class="closing rise" style="--i:4;width:1500px">Who is raising our children: parents, or the algorithm?</p>
+<p class="closing rise" style="--i:4;width:1150px">Who is raising our children: parents, or the algorithm?</p>
 <aside>⏱ 0:30 · ~65 words · finish by 4:30. Restate the claim in new words, summarize both points in one breath, name the three fixes, then deliver the final line slowly and hold eye contact. Optionally call back to your opening question. Thank the audience. Don't end abruptly.</aside>
 </section>
 
@@ -319,18 +317,17 @@ body.t-statement #veil { background-color: #FBE3D2; }
 <ul class="refs">
 <li>American Academy of Pediatrics, Council on Communications and Media. (2009). Media violence. <i>Pediatrics, 124</i>(5), 1495–1503.</li>
 <li>Bandura, A., Ross, D., &amp; Ross, S. A. (1961). Transmission of aggression through imitation of aggressive models. <i>Journal of Abnormal and Social Psychology, 63</i>(3), 575–582.</li>
+<li>BBC News. (2021, October 15). <i>Squid Game: Children copying Netflix show in playground, schools warn.</i> https://www.bbc.co.uk/news/uk-england-58915851</li>
 <li>Bridge, J. A., et al. (2020). Association between the release of Netflix’s <i>13 Reasons Why</i> and suicide rates in the United States. <i>Journal of the American Academy of Child &amp; Adolescent Psychiatry, 59</i>(2), 236–243.</li>
 <li>Ferguson, C. J. (2015). Do angry birds make for angry children? <i>Perspectives on Psychological Science, 10</i>(5), 646–666.</li>
 <li>Ministry of Electronics and Information Technology, India. (2021). <i>Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.</i></li>
-<li>BBC News. (2021, October). [Exact article title on schools warning parents about Squid Game copycat games].</li>
 </ul>
-<aside>⏱ 0:05 · ~10 words · finish by 4:35 (total target 4:35). Keep this slide up during Q&amp;A. Check every entry against the original source before presenting, and fill in the BBC article.</aside>
+<aside>⏱ 0:05 · ~10 words · finish by 4:35 (total target 4:35). Keep this slide up during Q&amp;A. Check every entry against the original source before presenting.</aside>
 </section>
 
 </div></div>
 <div class="notes" id="notes"></div>
 <div class="hud">
-<span class="timer" id="timer" title="Rehearsal timer: starts on your first click. Press T to reset.">0:00 / 4:35</span>
 <button id="prev" aria-label="Previous slide">&#8592;</button>
 <span id="count">1 / 1</span>
 <button id="next" aria-label="Next slide">&#8594;</button>
@@ -548,22 +545,9 @@ var FX = { q: {}, theme: function (n) { this.q.theme = n; }, bg: function (c) { 
     FX.theme(cl.contains('alt') ? 'cool' : 'warm');
     FX.bg(cl.contains('alt') ? [238, 241, 245] : cl.contains('statement') ? [251, 227, 210] : [247, 245, 239]);
     if (FX._last !== i) { FX.slide(i); FX._last = i; }
-    tick();
     if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
   }
-  // rehearsal timer: cumulative "finish by" seconds per slide (total 4:35)
-  var FINISH = [10, 30, 45, 70, 115, 155, 180, 205, 240, 270, 275];
-  var t0 = null, timerEl = document.getElementById('timer');
-  function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function tick() {
-    var el = t0 === null ? 0 : (Date.now() - t0) / 1000;
-    timerEl.textContent = fmt(el) + ' / ' + fmt(FINISH[FINISH.length - 1]) + '  ·  this slide by ' + fmt(FINISH[Math.min(i, FINISH.length - 1)]);
-    timerEl.classList.toggle('late', t0 !== null && el > FINISH[Math.min(i, FINISH.length - 1)] + 5);
-  }
-  setInterval(tick, 500);
-  function startTimer() { if (t0 === null) t0 = Date.now(); }
   function next() {
-    startTimer();
     var hidden = frags(slides[i]).filter(function (f) { return !f.classList.contains('visible'); });
     if (hidden.length) { hidden[0].classList.add('visible'); return; }
     if (i < slides.length - 1) show(i + 1, false);
@@ -586,7 +570,6 @@ var FX = { q: {}, theme: function (n) { this.q.theme = n; }, bg: function (c) { 
     else if (k === 'End') show(slides.length - 1, true);
     else if (k === 'f' || k === 'F') fullscreen();
     else if (k === 'n' || k === 'N') notes.classList.toggle('on');
-    else if (k === 't' || k === 'T') { t0 = null; tick(); }
   });
   document.getElementById('stage').addEventListener('click', function (e) {
     if (e.clientX < window.innerWidth * 0.3) prev(); else next();
